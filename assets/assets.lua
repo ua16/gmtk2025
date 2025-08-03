@@ -39,6 +39,9 @@ function Assets.load()
     Assets.img.ui.right = love.graphics.newQuad(uisize*3, 0, uisize, uisize, uisheet)
     Assets.img.ui.space = love.graphics.newQuad(uisize*4, 0, uisize, uisize, uisheet)
 
+    -- The flag 
+    Assets.img.flag = love.graphics.newImage("assets/flag.png")
+
 
 
     print("Assets have been loaded")

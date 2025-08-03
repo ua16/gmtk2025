@@ -15,6 +15,9 @@
   },
   "telemetry": {
     "enable": false
-  }
+  },
+    "diagnostics.disable": [
+        "need-check-nil"
+    ]
 }
 
