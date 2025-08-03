@@ -42,6 +42,12 @@ function Assets.load()
     -- The flag 
     Assets.img.flag = love.graphics.newImage("assets/flag.png")
 
+    -- The bottom 
+    Assets.img.bottom = love.graphics.newImage("assets/bottom.png")
+
+    Assets.img.title = love.graphics.newImage("assets/title.png")
+    Assets.img.final = love.graphics.newImage("assets/final.png")
+
 
 
     print("Assets have been loaded")

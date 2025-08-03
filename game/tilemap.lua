@@ -45,14 +45,13 @@ function Tilemap:load(filepath)
             for column = 1, #line do
                 if row == 13 then
                     local split = splitComma(line)
-                    self.playerStart.x = split[1]
-                    self.playerStart.y = split[2]
+                    self.playerStart.x = tonumber(split[1])
+                    self.playerStart.y = tonumber(split[2])
                 elseif row == 14 then
                     local split = splitComma(line)
-                    self.playerTarget.x = split[1]
-                    self.playerTarget.y = split[2]
+                    self.playerTarget.x = tonumber(split[1])
+                    self.playerTarget.y = tonumber(split[2])
                 else
-                    print(line .. " " .. tostring(row))
                     self.tiles[row][column] = line:sub(column, column)
                 end
             end

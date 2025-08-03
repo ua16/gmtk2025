@@ -5,7 +5,7 @@ Tilemap = require("game.tilemap")
 Assets = require("assets.assets")
 
 local currentTilemap = Tilemap:new()
-local currentState = "game" -- Could be either game, menu or pause
+local currentState = "menu" -- Could be either game, menu or final
 
 
 -- Player stuff
@@ -38,7 +38,7 @@ local keyDirections = {
 }
 
 local time = 0
-local tickTimer = 1.5
+local tickTimer = 1
 
 -- state stuff
 local win = false
@@ -53,7 +53,8 @@ function love.load()
     love.graphics.setDefaultFilter("nearest", "nearest")
     Assets.load()
     currentTilemap:load("game/levels/" .. levels[currentLevel] .. ".txt")
-    player = currentTilemap.playerStart
+    player.x = currentTilemap.playerStart.x
+    player.y = currentTilemap.playerStart.y
 end
 
 -- Callback function used by the default love.run to update the state of the game every frame.
@@ -64,24 +65,24 @@ function love.update(dt)
     end
     if currentState == "game" then
         -- Check if the player has won
-
-        if player.x == currentTilemap.playerTarget.x and player.y == currentTilemap.playerTarget.y then
-            if levels < finalLevel then
+        if (player.x == currentTilemap.playerTarget.x and player.y == currentTilemap.playerTarget.y) then
+            if currentLevel < finalLevel then
                 currentLevel = currentLevel + 1
-                currentTilemap = Tilemap:load("game/levels/" .. levels[currentLevel] .. ".txt")
+                -- Reset the level specific stuff, probably better ways of doing this
+                currentTilemap = Tilemap:new()
+                currentTilemap:load("game/levels/" .. levels[currentLevel] .. ".txt")
                 keyregister = {}
                 currentMove = 1
                 player.moved = false
-
                 player.x = currentTilemap.playerStart.x
                 player.y = currentTilemap.playerStart.y
             else
+                currentState = "final"
             end
         end
         -- Moving the player around
         if player.moved then
             local nextTile = currentTilemap:getTile(player.nextPos.x, player.nextPos.y)
-            print(tostring(nextTile.collide))
             if not nextTile.props.collide then
                 player.x = player.nextPos.x
                 player.y = player.nextPos.y
@@ -106,7 +107,7 @@ function love.update(dt)
                 if currentMove > registerSize then
                     currentMove = 1
                 end
-                tickTimer = 1.5
+                tickTimer = 1
             end
         end
     end
@@ -119,7 +120,11 @@ end
 -- https://www.love2d.org/wiki/love.draw
 function love.draw()
     local scaling = 4
+    if currentState == "final" then
+        love.graphics.draw(Assets.img.final, 0,0)
+    end
     if currentState == "menu" then
+        love.graphics.draw(Assets.img.title, 0,0)
     end
     if currentState == "game" then
         currentTilemap:draw(Assets, scaling)
@@ -136,11 +141,32 @@ function love.draw()
             (currentTilemap.playerTarget.y - 1) * tileSize * scaling,
             0, scaling, scaling
         )
+        -- Draw the bottom bar
+        love.graphics.draw(Assets.img.bottom, 0, currentTilemap.height * scaling * tileSize)
+
+        -- Draw the key register
+        local uix = 0
+        for _, v in ipairs(keyregister) do
+            love.graphics.draw(Assets.img.ui.sheet, Assets.img.ui[v],
+                (uix) * tileSize * scaling, (currentTilemap.height) * scaling * tileSize,
+                0, scaling, scaling
+            )
+            uix = uix + 1
+            if (currentMove - 1) == uix then
+                -- Draw the indicator
+            end
+        end
     end
 end
 
+-- 3 is DRRLD
+
 -- Event driven stuff
 function love.keypressed(key, scancode, isrepeat)
+    if currentState == "menu" then
+        currentState = "game"
+    end
+
     if currentState ~= "game" then
         return
     end
@@ -154,8 +180,15 @@ function love.keypressed(key, scancode, isrepeat)
         player.moved = true
         -- we will handle collisions and everything else in the update loop
         if #keyregister == 5 then
-            tickTimer = 1.5
+            tickTimer = 1
         end
+    end
+    if key == "r" then
+        -- Reset everything
+        keyregister = {}
+        player.x = currentTilemap.playerStart.x
+        player.y = currentTilemap.playerStart.y
+        player.moved = false
     end
 end
 
